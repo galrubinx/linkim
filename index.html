@@ -66,6 +66,7 @@
   .by{font-size:.73rem;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .meta{font-size:.68rem;color:var(--dim);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .meta b{color:#999;font-weight:500}
+  .meta .g{color:#5aa9ff}
   .empty{text-align:center;color:var(--dim);padding:80px 20px;font-size:.95rem}
   footer{text-align:center;padding:36px 20px;color:#444;font-size:.75rem;border-top:1px solid rgba(255,255,255,0.04);line-height:1.6}
 
@@ -115,7 +116,7 @@
     <input class="search" id="q" type="search" placeholder="Search title, artist, or who shared it…" aria-label="Search">
     <div class="seg" id="groupby" role="group" aria-label="Organize by">
       <button data-v="group" class="on">By group</button>
-      <button data-v="cat">By category</button>
+      <button data-v="g">By genre</button>
       <button data-v="band">By BPM</button>
       <button data-v="none">All</button>
     </div>
@@ -128,7 +129,8 @@
     </select>
   </div>
   <div class="row"><span class="label">Group</span><span id="f-group" class="row"></span></div>
-  <div class="row"><span class="label">Category</span><span id="f-cat" class="row"></span></div>
+  <div class="row"><span class="label">Genre</span><span id="f-g" class="row"></span></div>
+  <div class="row"><span class="label">Type</span><span id="f-cat" class="row"></span></div>
   <div class="row"><span class="label">BPM</span><span id="f-band" class="row"></span><button class="clear" id="clear" hidden>Clear filters</button></div>
 </div></div>
 
@@ -136,7 +138,7 @@
 
 <footer>
   BPM is estimated from Spotify's 30-second previews (albums and playlists: median of up to five tracks), so treat it as a guide.<br>
-  YouTube links and podcasts have no BPM.
+  YouTube links and podcasts have no BPM. Genres are tagged by artist, one per link.
 </footer>
 
 <script src="data.js"></script>
@@ -145,8 +147,9 @@
   var D = window.LINKIM || [];
   var GROUPS = ['Linkim Park','Linkim Room','Brothaz','Nir','Email notes'];
   var CATS = ['Album','Set / Live','Track','Music video','Playlist','Artist','Podcast','Off-topic'];
+  var GENRES = ['Psytrance','Electronic','Hip-Hop','R&B / Soul','Funk / Disco','Jazz','Rock / Indie','Israeli','World / Latin','Classical / Ambient','Podcast','Other','Off-topic'];
   var BANDS = ['Under 90','90–109','110–127','128–139','140+','No BPM'];
-  var state = {q:'', by:'group', sort:'new', group:new Set(), cat:new Set(), band:new Set()};
+  var state = {q:'', by:'group', sort:'new', group:new Set(), cat:new Set(), g:new Set(), band:new Set()};
   var $ = function(id){return document.getElementById(id)};
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function dur(s){if(!s)return '';var h=Math.floor(s/3600),m=Math.round((s%3600)/60);return h?h+'h '+(m<10?'0':'')+m+'m':Math.max(m,1)+' min'}
@@ -156,11 +159,13 @@
 
   function matches(o, skip){
     // Off-topic is hidden unless the user picks it explicitly
-    if(skip!=='cat'){ if(state.cat.size? !state.cat.has(o.cat) : o.cat==='Off-topic') return false; }
+    if(o.cat==='Off-topic' && !state.cat.has('Off-topic') && !state.g.has('Off-topic')) return false;
+    if(skip!=='cat' && state.cat.size && !state.cat.has(o.cat)) return false;
+    if(skip!=='g' && state.g.size && !state.g.has(o.g)) return false;
     if(skip!=='group' && state.group.size && !o.groups.some(function(g){return state.group.has(g)})) return false;
     if(skip!=='band' && state.band.size && !state.band.has(band(o))) return false;
     if(state.q){
-      var hay=(o.title+' '+o.by+' '+o.cat+' '+o.groups.join(' ')+' '+o.shares.map(function(s){return s.sender}).join(' ')).toLowerCase();
+      var hay=(o.title+' '+o.by+' '+o.cat+' '+o.g+' '+o.groups.join(' ')+' '+o.shares.map(function(s){return s.sender}).join(' ')).toLowerCase();
       if(state.q.split(/\s+/).some(function(w){return hay.indexOf(w)<0})) return false;
     }
     return true;
@@ -190,7 +195,7 @@
       '<div class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>'+
       '<div class="title" dir="auto">'+esc(o.title)+'</div>'+
       '<div class="by" dir="auto">'+esc(sub)+'</div>'+
-      '<div class="meta"><b>'+esc(who)+'</b> · '+when(last.date)+esc(where)+extra+'</div></a>';
+      '<div class="meta"><span class="g">'+esc(o.g)+'</span> · <b>'+esc(who)+'</b> · '+when(last.date)+esc(where)+extra+'</div></a>';
   }
   function chips(el, key, values, label){
     var html='';
@@ -198,24 +203,26 @@
       var n=D.filter(function(o){
         if(!matches(o,key)) return false;
         if(key==='cat') return o.cat===v;
+        if(key==='g') return o.g===v;
         if(key==='group') return o.groups.indexOf(v)>=0;
         return band(o)===v;
       }).length;
+      if(!n && !state[key].has(v) && !D.some(function(o){return key==='g'?o.g===v:key==='cat'?o.cat===v:key==='group'?o.groups.indexOf(v)>=0:band(o)===v})) return;
       html+='<button class="chip'+(state[key].has(v)?' on':'')+'" data-k="'+key+'" data-v="'+esc(v)+'" aria-pressed="'+state[key].has(v)+'">'+esc(v)+'<small>'+n+'</small></button>';
     });
     el.innerHTML=html;
   }
   function render(){
     var list=D.filter(function(o){return matches(o)}).sort(sorter);
-    chips($('f-group'),'group',GROUPS); chips($('f-cat'),'cat',CATS); chips($('f-band'),'band',BANDS);
-    $('clear').hidden=!(state.group.size||state.cat.size||state.band.size||state.q);
+    chips($('f-group'),'group',GROUPS); chips($('f-g'),'g',GENRES); chips($('f-cat'),'cat',CATS); chips($('f-band'),'band',BANDS);
+    $('clear').hidden=!(state.group.size||state.cat.size||state.g.size||state.band.size||state.q);
     var html='';
     if(!list.length){ html='<div class="empty">Nothing matches. Try clearing a filter.</div>'; }
     else if(state.by==='none'){ html='<div class="grid">'+list.map(function(o){return card(o)}).join('')+'</div>'; }
     else{
-      var keys=state.by==='group'?GROUPS:state.by==='cat'?CATS:BANDS;
+      var keys=state.by==='group'?GROUPS:state.by==='cat'?CATS:state.by==='g'?GENRES:BANDS;
       keys.forEach(function(k){
-        var sub=list.filter(function(o){return state.by==='group'?o.groups.indexOf(k)>=0:state.by==='cat'?o.cat===k:band(o)===k});
+        var sub=list.filter(function(o){return state.by==='group'?o.groups.indexOf(k)>=0:state.by==='cat'?o.cat===k:state.by==='g'?o.g===k:band(o)===k});
         if(!sub.length) return;
         var name=state.by==='band'&&k!=='No BPM'?k+' BPM':k;
         html+='<section class="section"><div class="section-header"><h2>'+esc(name)+'</h2><span>'+sub.length+(sub.length===1?' link':' links')+'</span></div><div class="grid">'+
@@ -228,13 +235,13 @@
   var music=D.filter(function(o){return o.cat!=='Off-topic'});
   var shares=D.reduce(function(n,o){return n+o.shares.length},0);
   var first=D.reduce(function(m,o){return o.first<m?o.first:m},'9999');
-  $('stats').innerHTML='<span>'+music.length+' music links</span><span>'+D.filter(function(o){return o.cat==='Album'}).length+' albums</span><span>'+D.filter(function(o){return o.cat==='Set / Live'}).length+' sets</span><span>'+GROUPS.length+' sources</span><span>Since '+when(first)+'</span>';
+  $('stats').innerHTML='<span>'+music.length+' music links</span><span>'+D.filter(function(o){return o.cat==='Album'}).length+' albums</span><span>'+D.filter(function(o){return o.cat==='Set / Live'}).length+' sets</span><span>'+(new Set(music.map(function(o){return o.g}))).size+' genres</span><span>'+GROUPS.length+' sources</span><span>Since '+when(first)+'</span>';
 
   $('q').addEventListener('input',function(e){state.q=e.target.value.trim().toLowerCase();render()});
   $('sort').addEventListener('change',function(e){state.sort=e.target.value;render()});
   $('groupby').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;state.by=b.dataset.v;[].forEach.call(this.children,function(c){c.classList.toggle('on',c===b)});render()});
   document.querySelector('.controls').addEventListener('click',function(e){var c=e.target.closest('.chip');if(!c)return;var s=state[c.dataset.k],v=c.dataset.v;s.has(v)?s.delete(v):s.add(v);render()});
-  $('clear').addEventListener('click',function(){state.group.clear();state.cat.clear();state.band.clear();state.q='';$('q').value='';render()});
+  $('clear').addEventListener('click',function(){state.group.clear();state.cat.clear();state.g.clear();state.band.clear();state.q='';$('q').value='';render()});
   render();
 })();
 </script>
