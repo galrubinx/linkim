@@ -79,6 +79,16 @@
   .meta b{color:#999;font-weight:500}
   .meta .g{color:#5aa9ff}
   .empty{text-align:center;color:var(--dim);padding:80px 20px;font-size:.95rem}
+  .add{max-width:1400px;margin:0 auto;padding:18px 24px 0}
+  .add form{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+  .add .lead{font-family:'Cooper Black','Cooper',serif;font-size:1.15rem;width:100%;letter-spacing:-.2px}
+  .add input{background:rgba(255,255,255,0.06);border:1px solid var(--line);color:#fff;padding:11px 16px;border-radius:24px;font-size:.9rem;outline:none;min-width:0}
+  .add input:focus{border-color:rgba(0,114,245,0.5)}
+  #addu{flex:3 1 280px}#addn{flex:1 1 140px}
+  .add button{background:var(--blue);color:#fff;border:none;padding:11px 26px;border-radius:24px;font-size:.9rem;font-weight:700;cursor:pointer;transition:all .2s}
+  .add button:hover{background:var(--blue-hi)}.add button:disabled{opacity:.5;cursor:default}
+  #addm{width:100%;font-size:.8rem;color:var(--mute);min-height:1em}#addm.ok{color:#1ed760}#addm.err{color:#ff6b6b}
+  .hp{position:absolute;left:-9999px;opacity:0;height:0;width:0}
   footer{text-align:center;padding:36px 20px;color:#444;font-size:.75rem;border-top:1px solid rgba(255,255,255,0.04);line-height:1.6}
 
   @media(max-width:768px){
@@ -101,6 +111,8 @@
     .row .label{width:auto;min-width:54px;font-size:.62rem}
     .chip{padding:8px 13px}
     .clear{white-space:nowrap;padding-right:14px}
+    .add{padding:14px 12px 0}
+    .add input,.add button{font-size:16px;width:100%;flex:1 1 100%}
     .container{padding:18px 12px 40px}
     .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
     .card{padding:8px}
@@ -121,6 +133,15 @@
   <p>Every Spotify and YouTube link the groups ever shared.</p>
   <div class="stats" id="stats"></div>
 </header>
+
+<section class="add"><form id="addf" novalidate autocomplete="off">
+  <div class="lead">Want to add a link? Throw it here</div>
+  <input id="addu" type="url" inputmode="url" placeholder="Paste a Spotify or YouTube link" aria-label="Link" required>
+  <input id="addn" type="text" maxlength="30" placeholder="Your name (optional)" aria-label="Your name">
+  <input class="hp" id="addh" type="text" tabindex="-1" aria-hidden="true">
+  <button id="addb" type="submit">Add</button>
+  <div id="addm" role="status" aria-live="polite"></div>
+</form></section>
 
 <div class="controls"><div class="controls-inner">
   <div class="row">
@@ -156,7 +177,8 @@
 <script>
 (function(){
   var D = window.LINKIM || [];
-  var GROUPS = ['Linkim Park','Linkim Room','Brothaz','Nir','Email notes'];
+  var SITE='all', API='https://galrubinx.app.n8n.cloud/webhook/';
+  var GROUPS = ['Linkim Park','Linkim Room','Brothaz','Nir','Email notes','Added here'];
   var CATS = ['Album','Set / Live','Track','Music video','Playlist','Artist','Podcast','Off-topic'];
   var GENRES = ['Psytrance','Electronic','Hip-Hop','R&B / Soul','Funk / Disco','Jazz','Rock / Indie','Israeli','World / Latin','Classical / Ambient','Podcast','Other','Off-topic'];
   var BANDS = ['Under 90','90–109','110–127','128–139','140+','No BPM'];
@@ -202,7 +224,7 @@
     if(o.tracks) sub+=' · '+o.tracks+' tracks';
     return '<a class="card" href="'+esc(o.url)+'" target="_blank" rel="noopener" title="'+esc(o.title)+'">'+
       '<div class="img-wrap">'+(o.thumb?'<img loading="lazy" src="'+esc(o.thumb)+'" alt="">':'')+
-      '<div class="tags"><span class="tag"><span class="dot '+o.src+'"></span>'+esc(o.cat)+'</span>'+right+'</div>'+
+      '<div class="tags"><span class="tag"><span class="dot '+o.src+'"></span>'+esc(o.cat)+(o.fresh?' · New':'')+'</span>'+right+'</div>'+
       '<div class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>'+
       '<div class="title" dir="auto">'+esc(o.title)+'</div>'+
       '<div class="by" dir="auto">'+esc(sub)+'</div>'+
@@ -242,17 +264,59 @@
     }
     $('main').innerHTML=html;
   }
-  // stats
+  function stats(){
   var music=D.filter(function(o){return o.cat!=='Off-topic'});
   var shares=D.reduce(function(n,o){return n+o.shares.length},0);
   var first=D.reduce(function(m,o){return o.first<m?o.first:m},'9999');
-  $('stats').innerHTML='<span>'+music.length+' music links</span><span>'+D.filter(function(o){return o.cat==='Album'}).length+' albums</span><span>'+D.filter(function(o){return o.cat==='Set / Live'}).length+' sets</span><span>'+(new Set(music.map(function(o){return o.g}))).size+' genres</span><span>'+GROUPS.length+' sources</span><span>Since '+when(first)+'</span>';
+  $('stats').innerHTML='<span>'+music.length+' music links</span><span>'+D.filter(function(o){return o.cat==='Album'}).length+' albums</span><span>'+D.filter(function(o){return o.cat==='Set / Live'}).length+' sets</span><span>'+(new Set(music.map(function(o){return o.g}))).size+' genres</span><span>'+(new Set(D.reduce(function(a,o){return a.concat(o.groups)},[]))).size+' sources</span><span>Since '+when(first)+'</span>';
+  }
+  stats();
 
   $('q').addEventListener('input',function(e){state.q=e.target.value.trim().toLowerCase();render()});
   $('sort').addEventListener('change',function(e){state.sort=e.target.value;render()});
   $('groupby').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;state.by=b.dataset.v;[].forEach.call(this.children,function(c){c.classList.toggle('on',c===b)});render()});
   document.querySelector('.controls').addEventListener('click',function(e){var c=e.target.closest('.chip');if(!c)return;var s=state[c.dataset.k],v=c.dataset.v;s.has(v)?s.delete(v):s.add(v);render()});
   $('clear').addEventListener('click',function(){state.group.clear();state.cat.clear();state.g.clear();state.band.clear();state.q='';$('q').value='';render()});
+  function keyOf(u){
+    var m=u.match(/open\.spotify\.com\/(?:intl-[\w-]+\/)?(album|track|playlist|episode|show|artist|prerelease)\/([A-Za-z0-9]+)/);
+    if(m) return {id:'sp-'+m[2],kind:m[1]};
+    m=u.match(/(?:youtu\.be\/|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/)||u.match(/[?&]v=([\w-]{11})/);
+    if(m) return {id:'yo-'+m[1],kind:'video'};
+    m=u.match(/[?&]list=([\w-]+)/); if(m) return {id:'yo-'+m[1],kind:'playlist'};
+    return null;
+  }
+  var CATMAP={album:'Album',prerelease:'Album',track:'Track',playlist:'Playlist',episode:'Podcast',show:'Podcast',artist:'Artist',video:'Music video'};
+  function addRow(r){
+    if(!r||!r.url) return false;
+    if(SITE==='park' && r.site!=='park') return false;
+    var k=keyOf(r.url)||{id:'su-'+(r.id||r.url),kind:'track'};
+    if(D.some(function(o){return o.id===k.id})) return false;
+    var park=r.site==='park', g=SITE==='park'||park?'Linkim Park':'Added here';
+    var d=(r.createdAt||new Date().toISOString()).slice(0,10);
+    D.unshift({id:k.id,src:k.id.indexOf('sp-')===0?'spotify':'youtube',cat:CATMAP[k.kind]||'Track',g:'Other',title:r.title||r.url,by:r.by||'',url:r.url,thumb:r.thumb||null,dur:null,tracks:null,bpm:null,band:null,groups:[g],shares:[{group:g,date:d,sender:r.name||'Someone'}],first:d,last:d,fresh:true});
+    return true;
+  }
+  fetch(API+'linkim-list').then(function(r){return r.json()}).then(function(rows){
+    var n=0; (Array.isArray(rows)?rows:[]).slice().reverse().forEach(function(r){if(addRow(r))n++});
+    if(n){stats();render()}
+  }).catch(function(){});
+  var form=$('addf'),msg=$('addm');
+  function say(t,c){msg.textContent=t;msg.className=c||''}
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var u=$('addu').value.trim();
+    if($('addh').value) return say('Added. Thanks!','ok');
+    if(!/^https?:\/\/(open\.spotify\.com|spotify\.link|((www|m|music)\.)?youtube\.com|youtu\.be)\//i.test(u)) return say('That needs to be a Spotify or YouTube link.','err');
+    var k=keyOf(u); if(k && D.some(function(o){return o.id===k.id})) return say('Already on the list. Search for it above.','err');
+    $('addb').disabled=true; say('Adding…');
+    fetch(API+'linkim-add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u,name:$('addn').value.trim(),site:SITE})})
+      .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})
+      .then(function(x){
+        if(!x.ok||!x.j.ok) return say((x.j&&x.j.error)||'Could not add that link.','err');
+        addRow(x.j); stats(); render(); $('addu').value=''; say('Added. Thanks!','ok');
+      }).catch(function(){say('Could not reach the server. Try again.','err')})
+      .then(function(){$('addb').disabled=false});
+  });
   render();
 })();
 </script>
