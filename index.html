@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Linkim — every link the groups shared</title>
+<style>
+  @import url('https://fonts.cdnfonts.com/css/cooper-black');
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{--bg:#0a0a0a;--blue:#0072F5;--blue-hi:#1a8aff;--card:rgba(255,255,255,0.04);--line:rgba(255,255,255,0.08);--mute:#888;--dim:#666}
+  body{font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:var(--bg);color:#fff;min-height:100vh;overflow-x:hidden}
+  h1,h2{font-family:'Cooper Black','Cooper',serif}
+  .aura{position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:
+    radial-gradient(42% 36% at 22% 18%,rgba(0,114,245,0.16),transparent 70%),
+    radial-gradient(38% 34% at 80% 72%,rgba(0,114,245,0.09),transparent 70%),
+    radial-gradient(30% 28% at 60% 30%,rgba(90,70,245,0.06),transparent 70%);
+    animation:breathe 26s ease-in-out infinite alternate;will-change:transform,opacity}
+  @keyframes breathe{0%{transform:translate3d(-2%,-1%,0) scale(1);opacity:.75}50%{opacity:1}100%{transform:translate3d(3%,2%,0) scale(1.08);opacity:.82}}
+  @media(prefers-reduced-motion:reduce){.aura{animation:none}}
+  button,input,select{font-family:inherit}
+
+  .hero{text-align:center;padding:44px 20px 36px;background:linear-gradient(180deg,rgba(0,114,245,0.22) 0%,transparent 100%)}
+  .badge{display:inline-flex;background:rgba(0,114,245,0.12);border:1px solid rgba(0,114,245,0.25);padding:6px 16px;border-radius:20px;font-size:.75rem;font-weight:500;color:var(--blue);margin-bottom:18px;letter-spacing:.3px}
+  .hero h1{font-size:clamp(2.4rem,6vw,4rem);letter-spacing:-1.5px;line-height:1.05;background:linear-gradient(135deg,#fff 0%,#a0a0a0 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .hero p{color:#a0a0a0;font-size:1.05rem;font-weight:300;margin-top:8px}
+  .stats{margin-top:18px;display:flex;justify-content:center;gap:28px;font-size:.8rem;color:var(--blue);font-weight:600;text-transform:uppercase;letter-spacing:.5px;flex-wrap:wrap}
+
+  .controls{position:sticky;top:0;z-index:20;background:rgba(10,10,10,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .controls-inner{max-width:1400px;margin:0 auto;padding:14px 24px;display:flex;flex-direction:column;gap:10px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .row .label{font-size:.68rem;text-transform:uppercase;letter-spacing:.6px;color:var(--dim);font-weight:600;width:64px;flex-shrink:0}
+  .search{flex:1;min-width:200px;background:rgba(255,255,255,0.06);border:1px solid var(--line);color:#fff;padding:10px 16px;border-radius:24px;font-size:.88rem;outline:none}
+  .search:focus{border-color:rgba(0,114,245,0.5)}
+  .seg{display:inline-flex;background:rgba(255,255,255,0.05);border:1px solid var(--line);border-radius:24px;padding:3px}
+  .seg button{background:none;border:none;color:var(--mute);padding:7px 14px;border-radius:20px;font-size:.78rem;font-weight:600;cursor:pointer}
+  .seg button.on{background:var(--blue);color:#fff}
+  select{background:rgba(255,255,255,0.06);border:1px solid var(--line);color:#ccc;padding:9px 12px;border-radius:24px;font-size:.78rem;outline:none}
+  .chip{background:rgba(255,255,255,0.05);border:1px solid var(--line);color:#bbb;padding:6px 13px;border-radius:18px;font-size:.76rem;font-weight:500;cursor:pointer;transition:all .15s;white-space:nowrap}
+  .chip:hover{border-color:rgba(255,255,255,0.25);color:#fff}
+  .chip.on{background:rgba(0,114,245,0.18);border-color:rgba(0,114,245,0.5);color:#5aa9ff}
+  .chip small{opacity:.6;margin-left:5px;font-size:.7rem}
+  .clear{background:none;border:none;color:var(--dim);font-size:.75rem;cursor:pointer;text-decoration:underline}
+
+  .container{max-width:1400px;margin:0 auto;padding:28px 24px 60px}
+  .section{margin-bottom:44px}
+  .section-header{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.06)}
+  .section-header h2{font-size:1.5rem;letter-spacing:-.3px}
+  .section-header span{font-size:.78rem;color:var(--blue);font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:18px}
+
+  .card{text-decoration:none;color:inherit;background:rgba(255,255,255,0.03);border-radius:12px;padding:10px;transition:all .25s;display:block}
+  .card:hover{background:rgba(255,255,255,0.09);transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,0.5)}
+  .img-wrap{position:relative;border-radius:8px;overflow:hidden;margin-bottom:9px;aspect-ratio:1;background:linear-gradient(135deg,rgba(0,114,245,0.1) 0%,rgba(255,255,255,0.04) 100%)}
+  .img-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+  .card:hover img{transform:scale(1.04)}
+  .play{position:absolute;bottom:8px;right:8px;width:38px;height:38px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateY(8px);transition:all .25s;box-shadow:0 4px 12px rgba(0,0,0,0.5)}
+  .card:hover .play{opacity:1;transform:translateY(0)}
+  .play svg{width:16px;height:16px;fill:#000;margin-left:2px}
+  .tags{position:absolute;top:7px;left:7px;right:7px;display:flex;justify-content:space-between;gap:4px;pointer-events:none}
+  .tag{background:rgba(0,0,0,0.72);backdrop-filter:blur(4px);padding:3px 8px;border-radius:10px;font-size:.66rem;font-weight:600;color:#fff;display:inline-flex;align-items:center;gap:5px}
+  .dot{width:7px;height:7px;border-radius:50%}
+  .dot.spotify{background:#1ed760}.dot.youtube{background:#ff3b30}
+  .tag.bpm{color:#5aa9ff}
+  .title{font-size:.82rem;font-weight:600;line-height:1.3;margin-bottom:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .by{font-size:.73rem;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta{font-size:.68rem;color:var(--dim);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta b{color:#999;font-weight:500}
+  .empty{text-align:center;color:var(--dim);padding:80px 20px;font-size:.95rem}
+  footer{text-align:center;padding:36px 20px;color:#444;font-size:.75rem;border-top:1px solid rgba(255,255,255,0.04);line-height:1.6}
+
+  @media(max-width:768px){
+    .hero{padding:28px 16px 22px}
+    .controls{position:static;background:transparent;backdrop-filter:none}
+    .hero p{font-size:.92rem}
+    .badge{margin-bottom:12px}
+    .stats{gap:6px 18px;font-size:.7rem;margin-top:12px}
+    .controls-inner{padding:10px 0;gap:8px}
+    .controls-inner>.row{padding:0 14px}
+    .controls-inner>.row:first-child{gap:8px}
+    .search{min-width:100%;font-size:16px;padding:11px 16px}
+    .seg{flex:1}
+    .seg button{flex:1;padding:9px 6px;font-size:.74rem;white-space:nowrap}
+    select{font-size:.74rem;padding:10px}
+    /* filter rows: one line each, swipe sideways */
+    .controls-inner>.row:not(:first-child){flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-right:0}
+    .controls-inner>.row:not(:first-child)::-webkit-scrollbar{display:none}
+    .controls-inner>.row:not(:first-child)>.row{flex-wrap:nowrap;padding-right:14px}
+    .row .label{width:auto;min-width:54px;font-size:.62rem}
+    .chip{padding:8px 13px}
+    .clear{white-space:nowrap;padding-right:14px}
+    .container{padding:18px 12px 40px}
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .card{padding:8px}
+    .card:hover{transform:none}
+    .play{display:none}
+    .section{margin-bottom:32px}
+    .section-header{margin-bottom:12px}
+    .section-header h2{font-size:1.25rem}
+    .tag{font-size:.6rem;padding:3px 6px}
+  }
+</style>
+</head>
+<body>
+<div class="aura" aria-hidden="true"></div>
+<header class="hero">
+  <div class="badge">System of record</div>
+  <h1>Linkim</h1>
+  <p>Every Spotify and YouTube link the groups ever shared.</p>
+  <div class="stats" id="stats"></div>
+</header>
+
+<div class="controls"><div class="controls-inner">
+  <div class="row">
+    <input class="search" id="q" type="search" placeholder="Search title, artist, or who shared it…" aria-label="Search">
+    <div class="seg" id="groupby" role="group" aria-label="Organize by">
+      <button data-v="group" class="on">By group</button>
+      <button data-v="cat">By category</button>
+      <button data-v="band">By BPM</button>
+      <button data-v="none">All</button>
+    </div>
+    <select id="sort" aria-label="Sort">
+      <option value="new">Newest shared</option>
+      <option value="old">Oldest shared</option>
+      <option value="bpmup">BPM, slow → fast</option>
+      <option value="bpmdown">BPM, fast → slow</option>
+      <option value="az">Title A → Z</option>
+    </select>
+  </div>
+  <div class="row"><span class="label">Group</span><span id="f-group" class="row"></span></div>
+  <div class="row"><span class="label">Category</span><span id="f-cat" class="row"></span></div>
+  <div class="row"><span class="label">BPM</span><span id="f-band" class="row"></span><button class="clear" id="clear" hidden>Clear filters</button></div>
+</div></div>
+
+<main class="container" id="main"></main>
+
+<footer>
+  BPM is estimated from Spotify's 30-second previews (albums and playlists: median of up to five tracks), so treat it as a guide.<br>
+  YouTube links and podcasts have no BPM.
+</footer>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  var D = window.LINKIM || [];
+  var GROUPS = ['Linkim Park','Linkim Room','Brothaz','Nir','Email notes'];
+  var CATS = ['Album','Set / Live','Track','Music video','Playlist','Artist','Podcast','Off-topic'];
+  var BANDS = ['Under 90','90–109','110–127','128–139','140+','No BPM'];
+  var state = {q:'', by:'group', sort:'new', group:new Set(), cat:new Set(), band:new Set()};
+  var $ = function(id){return document.getElementById(id)};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function dur(s){if(!s)return '';var h=Math.floor(s/3600),m=Math.round((s%3600)/60);return h?h+'h '+(m<10?'0':'')+m+'m':Math.max(m,1)+' min'}
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function when(d){var p=d.split('-');return MON[+p[1]-1]+' '+p[0]}
+  function band(o){return o.band||'No BPM'}
+
+  function matches(o, skip){
+    // Off-topic is hidden unless the user picks it explicitly
+    if(skip!=='cat'){ if(state.cat.size? !state.cat.has(o.cat) : o.cat==='Off-topic') return false; }
+    if(skip!=='group' && state.group.size && !o.groups.some(function(g){return state.group.has(g)})) return false;
+    if(skip!=='band' && state.band.size && !state.band.has(band(o))) return false;
+    if(state.q){
+      var hay=(o.title+' '+o.by+' '+o.cat+' '+o.groups.join(' ')+' '+o.shares.map(function(s){return s.sender}).join(' ')).toLowerCase();
+      if(state.q.split(/\s+/).some(function(w){return hay.indexOf(w)<0})) return false;
+    }
+    return true;
+  }
+  function sorter(a,b){
+    switch(state.sort){
+      case 'old': return a.first<b.first?-1:a.first>b.first?1:0;
+      case 'bpmup': return (a.bpm||1e9)-(b.bpm||1e9);
+      case 'bpmdown': return (b.bpm||-1)-(a.bpm||-1);
+      case 'az': return a.title.localeCompare(b.title);
+      default: return a.last<b.last?1:a.last>b.last?-1:0;
+    }
+  }
+  function card(o, inGroup){
+    var sh=o.shares.filter(function(s){return !inGroup||s.group===inGroup});
+    if(!sh.length) sh=o.shares;
+    var last=sh[sh.length-1];
+    var who=last.sender.split(' ')[0];
+    var extra=sh.length>1?' · shared ×'+sh.length:'';
+    var where=inGroup?'':' · '+o.groups.join(', ');
+    var right=o.bpm?'<span class="tag bpm">'+o.bpm+' BPM</span>':(o.dur&&o.src==='youtube'?'<span class="tag">'+dur(o.dur)+'</span>':'');
+    var sub=o.by||(o.src==='youtube'?'YouTube':'Spotify');
+    if(o.tracks) sub+=' · '+o.tracks+' tracks';
+    return '<a class="card" href="'+esc(o.url)+'" target="_blank" rel="noopener" title="'+esc(o.title)+'">'+
+      '<div class="img-wrap">'+(o.thumb?'<img loading="lazy" src="'+esc(o.thumb)+'" alt="">':'')+
+      '<div class="tags"><span class="tag"><span class="dot '+o.src+'"></span>'+esc(o.cat)+'</span>'+right+'</div>'+
+      '<div class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>'+
+      '<div class="title" dir="auto">'+esc(o.title)+'</div>'+
+      '<div class="by" dir="auto">'+esc(sub)+'</div>'+
+      '<div class="meta"><b>'+esc(who)+'</b> · '+when(last.date)+esc(where)+extra+'</div></a>';
+  }
+  function chips(el, key, values, label){
+    var html='';
+    values.forEach(function(v){
+      var n=D.filter(function(o){
+        if(!matches(o,key)) return false;
+        if(key==='cat') return o.cat===v;
+        if(key==='group') return o.groups.indexOf(v)>=0;
+        return band(o)===v;
+      }).length;
+      html+='<button class="chip'+(state[key].has(v)?' on':'')+'" data-k="'+key+'" data-v="'+esc(v)+'" aria-pressed="'+state[key].has(v)+'">'+esc(v)+'<small>'+n+'</small></button>';
+    });
+    el.innerHTML=html;
+  }
+  function render(){
+    var list=D.filter(function(o){return matches(o)}).sort(sorter);
+    chips($('f-group'),'group',GROUPS); chips($('f-cat'),'cat',CATS); chips($('f-band'),'band',BANDS);
+    $('clear').hidden=!(state.group.size||state.cat.size||state.band.size||state.q);
+    var html='';
+    if(!list.length){ html='<div class="empty">Nothing matches. Try clearing a filter.</div>'; }
+    else if(state.by==='none'){ html='<div class="grid">'+list.map(function(o){return card(o)}).join('')+'</div>'; }
+    else{
+      var keys=state.by==='group'?GROUPS:state.by==='cat'?CATS:BANDS;
+      keys.forEach(function(k){
+        var sub=list.filter(function(o){return state.by==='group'?o.groups.indexOf(k)>=0:state.by==='cat'?o.cat===k:band(o)===k});
+        if(!sub.length) return;
+        var name=state.by==='band'&&k!=='No BPM'?k+' BPM':k;
+        html+='<section class="section"><div class="section-header"><h2>'+esc(name)+'</h2><span>'+sub.length+(sub.length===1?' link':' links')+'</span></div><div class="grid">'+
+          sub.map(function(o){return card(o,state.by==='group'?k:null)}).join('')+'</div></section>';
+      });
+    }
+    $('main').innerHTML=html;
+  }
+  // stats
+  var music=D.filter(function(o){return o.cat!=='Off-topic'});
+  var shares=D.reduce(function(n,o){return n+o.shares.length},0);
+  var first=D.reduce(function(m,o){return o.first<m?o.first:m},'9999');
+  $('stats').innerHTML='<span>'+music.length+' music links</span><span>'+D.filter(function(o){return o.cat==='Album'}).length+' albums</span><span>'+D.filter(function(o){return o.cat==='Set / Live'}).length+' sets</span><span>'+GROUPS.length+' sources</span><span>Since '+when(first)+'</span>';
+
+  $('q').addEventListener('input',function(e){state.q=e.target.value.trim().toLowerCase();render()});
+  $('sort').addEventListener('change',function(e){state.sort=e.target.value;render()});
+  $('groupby').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;state.by=b.dataset.v;[].forEach.call(this.children,function(c){c.classList.toggle('on',c===b)});render()});
+  document.querySelector('.controls').addEventListener('click',function(e){var c=e.target.closest('.chip');if(!c)return;var s=state[c.dataset.k],v=c.dataset.v;s.has(v)?s.delete(v):s.add(v);render()});
+  $('clear').addEventListener('click',function(){state.group.clear();state.cat.clear();state.band.clear();state.q='';$('q').value='';render()});
+  render();
+})();
+</script>
+</body>
+</html>
