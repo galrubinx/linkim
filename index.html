@@ -288,10 +288,10 @@
   var CATMAP={album:'Album',prerelease:'Album',track:'Track',playlist:'Playlist',episode:'Podcast',show:'Podcast',artist:'Artist',video:'Music video'};
   function addRow(r){
     if(!r||!r.url) return false;
-    if(SITE==='park' && r.site!=='park') return false;
+    if(SITE!=='all' && r.site!==SITE) return false;
     var k=keyOf(r.url)||{id:'su-'+(r.id||r.url),kind:'track'};
     if(D.some(function(o){return o.id===k.id})) return false;
-    var park=r.site==='park', g=SITE==='park'||park?'Linkim Park':'Added here';
+    var g=r.site==='park'?'Linkim Park':r.site==='brothaz'?'Brothaz':'Added here';
     var d=(r.createdAt||new Date().toISOString()).slice(0,10);
     D.unshift({id:k.id,src:k.id.indexOf('sp-')===0?'spotify':'youtube',cat:CATMAP[k.kind]||'Track',g:'Other',title:r.title||r.url,by:r.by||'',url:r.url,thumb:r.thumb||null,dur:null,tracks:null,bpm:null,band:null,groups:[g],shares:[{group:g,date:d,sender:r.name||'Someone'}],first:d,last:d,fresh:true});
     return true;
